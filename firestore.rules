@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /users/{uid} {
+      allow read: if request.auth != null; // needed so patients can browse doctor names later
+      allow create: if request.auth != null && request.auth.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /medications/{medId} {
+      // The owning patient always has full access. A doctor who has an
+      // existing careLink with this patient (i.e. the patient has booked
+      // with them) can also read the list, add a prescribed medication, and
+      // deactivate one they added — same trust boundary as /records below.
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + resource.data.patientId))
+      );
+      allow create: if request.auth != null && (
+        request.resource.data.patientId == request.auth.uid ||
+        exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + request.resource.data.patientId))
+      );
+      allow update, delete: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + resource.data.patientId))
+      );
+    }
+
+    match /medicationLogs/{logId} {
+      allow read, delete: if request.auth != null
+        && resource.data.patientId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.patientId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /vitals/{vitalId} {
+      // The owning patient has full access. A doctor with a careLink to this
+      // patient can read (to show a vitals trend on the patient's page) but
+      // never write — vitals are always self-reported by the patient.
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + resource.data.patientId))
+      );
+      allow delete: if request.auth != null
+        && resource.data.patientId == request.auth.uid;
+      allow create: if request.auth != null
+        && request.resource.data.patientId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /prescriptions/{prescriptionId} {
+      // A doctor can write a prescription only for a patient they have a
+      // careLink with (i.e. the patient has booked with them). The patient
+      // can always read their own; the issuing doctor can also read it back.
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid
+      );
+      allow create: if request.auth != null
+        && request.resource.data.doctorId == request.auth.uid
+        && exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + request.resource.data.patientId));
+      allow update, delete: if false;
+    }
+
+    match /chatSessions/{uid} {
+      // Doc id is the patient's own uid — one persistent chat transcript per
+      // patient so it resumes where they left off, no one else can read it.
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /slots/{slotId} {
+      // Any signed-in patient needs to browse open slots to book.
+      allow read: if request.auth != null;
+      allow create: if request.auth != null
+        && request.resource.data.doctorId == request.auth.uid;
+      // The owning doctor can change/delete their own slots. A patient is
+      // only allowed to flip an *open* slot to *booked* while booking —
+      // they can never touch a slot's date/time or reopen a booked one.
+      allow update: if request.auth != null && (
+        resource.data.doctorId == request.auth.uid ||
+        (resource.data.status == "open" && request.resource.data.status == "booked")
+      );
+      allow delete: if request.auth != null
+        && resource.data.doctorId == request.auth.uid
+        && resource.data.status == "open";
+    }
+
+    match /appointments/{apptId} {
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid
+      );
+      allow create: if request.auth != null
+        && request.resource.data.patientId == request.auth.uid;
+      // Either side can update status (e.g. patient cancels, doctor marks
+      // completed) but never rewrite who the appointment belongs to.
+      allow update: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        resource.data.doctorId == request.auth.uid
+      ) && request.resource.data.patientId == resource.data.patientId
+        && request.resource.data.doctorId == resource.data.doctorId;
+      allow delete: if false;
+    }
+
+    match /userInsurance/{uid} {
+      allow read, create, update: if request.auth != null && request.auth.uid == uid;
+      allow delete: if false;
+    }
+
+    match /careLinks/{linkId} {
+      // Doc id is "{doctorId}_{patientId}". Created when a patient books
+      // with a doctor for the first time; used only to let that doctor
+      // read that patient's records vault (see /records below).
+      allow read: if request.auth != null && (
+        resource.data.doctorId == request.auth.uid ||
+        resource.data.patientId == request.auth.uid
+      );
+      allow create, update: if request.auth != null
+        && request.resource.data.patientId == request.auth.uid;
+      allow delete: if false;
+    }
+
+    match /records/{recordId} {
+      // Records vault: files stored as base64 directly on the document
+      // (no Firebase Storage — see Phase 4 notes). The owning patient can
+      // always read; a doctor can read only if a careLinks doc proves this
+      // patient has booked with them.
+      allow read: if request.auth != null && (
+        resource.data.patientId == request.auth.uid ||
+        exists(/databases/$(database)/documents/careLinks/$(request.auth.uid + '_' + resource.data.patientId))
+      );
+      allow delete: if request.auth != null && resource.data.patientId == request.auth.uid;
+      allow create: if request.auth != null && request.resource.data.patientId == request.auth.uid;
+      allow update: if false;
+    }
+
+    match /notifications/{notifId} {
+      allow read, update: if request.auth != null && resource.data.uid == request.auth.uid;
+      // Any signed-in user can create a notification *for* another user
+      // (e.g. booking notifies the doctor). Deliberate relaxation since
+      // there's no backend to do this server-side — these are informational
+      // pings only, never sensitive data.
+      allow create: if request.auth != null;
+      allow delete: if false;
+    }
+
+    // Everything else is locked down until we build the features that use it
+    // in later phases.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

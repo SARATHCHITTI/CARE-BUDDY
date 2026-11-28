@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CareBuddy — Phase 1 Wireframes</title>
+<style>
+  :root{
+    --line:#9a9a9a;
+    --line-strong:#555;
+    --fill:#eee;
+    --bg:#fff;
+    --text:#333;
+  }
+  *{box-sizing:border-box;}
+  body{
+    font-family: 'Courier New', monospace;
+    background:#f2f2f2;
+    color:var(--text);
+    margin:0;
+    padding:40px 24px;
+  }
+  h1{
+    text-align:center;
+    font-size:20px;
+    letter-spacing:1px;
+    margin-bottom:4px;
+  }
+  .sub{
+    text-align:center;
+    color:#777;
+    font-size:12px;
+    margin-bottom:36px;
+  }
+  .board{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));
+    gap:32px;
+    max-width:1300px;
+    margin:0 auto;
+  }
+  .frame{
+    background:var(--bg);
+    border:2px solid var(--line-strong);
+    padding:0;
+  }
+  .frame-label{
+    background:var(--line-strong);
+    color:#fff;
+    font-size:11px;
+    padding:6px 10px;
+    letter-spacing:0.5px;
+  }
+  .screen{
+    padding:14px;
+    min-height:360px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .box{
+    border:1.5px dashed var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:#777;
+    padding:8px;
+    text-align:center;
+  }
+  .box.filled{
+    border-style:solid;
+    background:var(--fill);
+  }
+  .row{ display:flex; gap:10px; }
+  .col{ display:flex; flex-direction:column; gap:10px; flex:1; }
+  .logo{ height:34px; }
+  .field{ height:32px; }
+  .btn{ height:34px; font-weight:bold; }
+  .btn.primary{ background:#ccc; border-style:solid; }
+  .link{ font-size:10px; color:#888; text-align:center; height:auto; border:none; }
+  .navbar{ height:40px; justify-content:flex-start; padding-left:12px; }
+  .sidebar{ width:90px; }
+  .card{ height:60px; }
+  .grow{ flex:1; }
+  .tag{ position:absolute; }
+  .note{
+    max-width:1300px;
+    margin:36px auto 0;
+    font-size:12px;
+    color:#666;
+    background:#fff;
+    border:1px solid #ddd;
+    padding:14px 18px;
+  }
+</style>
+</head>
+<body>
+
+<h1>CAREBUDDY — LOW-FIDELITY WIREFRAMES</h1>
+<div class="sub">Phase 1 · main screens · layout &amp; hierarchy only, not final visual design</div>
+
+<div class="board">
+
+  <!-- SIGN IN -->
+  <div class="frame">
+    <div class="frame-label">01 · SIGN IN (default route)</div>
+    <div class="screen" style="align-items:center;">
+      <div class="box logo" style="width:60%;">LOGO / APP NAME</div>
+      <div class="box" style="width:80%;">"Sign in to CareBuddy" heading</div>
+      <div class="box field" style="width:80%;">Email</div>
+      <div class="box field" style="width:80%;">Password</div>
+      <div class="row" style="width:80%;">
+        <div class="box" style="flex:1;">Patient</div>
+        <div class="box" style="flex:1;">Doctor</div>
+      </div>
+      <div class="box btn primary" style="width:80%;">Sign In</div>
+      <div class="box link" style="width:80%;">Don't have an account? Sign up →</div>
+    </div>
+  </div>
+
+  <!-- SIGN UP -->
+  <div class="frame">
+    <div class="frame-label">02 · SIGN UP</div>
+    <div class="screen" style="align-items:center;">
+      <div class="box logo" style="width:60%;">LOGO / APP NAME</div>
+      <div class="box" style="width:80%;">"Create your account" heading</div>
+      <div class="box field" style="width:80%;">Full name</div>
+      <div class="box field" style="width:80%;">Email</div>
+      <div class="box field" style="width:80%;">Password</div>
+      <div class="box field" style="width:80%;">I am a: [ Dropdown — Patient / Doctor ]</div>
+      <div class="box btn primary" style="width:80%;">Create Account</div>
+      <div class="box link" style="width:80%;">Already have an account? Sign in →</div>
+    </div>
+  </div>
+
+  <!-- PATIENT HOME -->
+  <div class="frame">
+    <div class="frame-label">03 · PATIENT HOME</div>
+    <div class="screen" style="padding:0;">
+      <div class="box navbar filled">LOGO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Profile ▾ &nbsp; Sign out</div>
+      <div class="row grow" style="padding:14px;">
+        <div class="col">
+          <div class="box card">Today's medications (list + "mark taken")</div>
+          <div class="box card grow">Vitals trend (mini chart)</div>
+          <div class="box card">Next appointment</div>
+        </div>
+        <div class="col" style="max-width:150px;">
+          <div class="box card">AI Chat shortcut</div>
+          <div class="box card">Book appointment</div>
+          <div class="box card">Records vault</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DOCTOR DASHBOARD -->
+  <div class="frame">
+    <div class="frame-label">04 · DOCTOR DASHBOARD</div>
+    <div class="screen" style="padding:0;">
+      <div class="box navbar filled">LOGO&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Dr. Name ▾ &nbsp; Sign out</div>
+      <div class="row grow" style="padding:14px;">
+        <div class="col sidebar" style="max-width:110px;">
+          <div class="box card">Dashboard</div>
+          <div class="box card">Slots</div>
+          <div class="box card">Patients</div>
+        </div>
+        <div class="col grow">
+          <div class="box card">Today's appointments (list)</div>
+          <div class="box card grow">Patient list / table</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEALTH PROFILE -->
+  <div class="frame">
+    <div class="frame-label">05 · HEALTH PROFILE</div>
+    <div class="screen" style="align-items:center;">
+      <div class="box" style="width:80%;">"My Health Profile" heading</div>
+      <div class="box field" style="width:80%;">Age</div>
+      <div class="box field" style="width:80%;">Blood group</div>
+      <div class="box field" style="width:80%;">Allergies (tags input)</div>
+      <div class="box field" style="width:80%;">Chronic conditions (tags input)</div>
+      <div class="box btn primary" style="width:80%;">Save</div>
+    </div>
+  </div>
+
+  <!-- BOOK APPOINTMENT -->
+  <div class="frame">
+    <div class="frame-label">06 · BOOK APPOINTMENT</div>
+    <div class="screen">
+      <div class="box field">Search / filter by specialization</div>
+      <div class="row grow">
+        <div class="col">
+          <div class="box card">Doctor card — name, specialization, "View slots"</div>
+          <div class="box card">Doctor card</div>
+          <div class="box card">Doctor card</div>
+        </div>
+        <div class="col">
+          <div class="box card grow">Selected doctor's open slots (grid)</div>
+          <div class="box btn primary">Confirm booking</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="note">
+  <strong>Notes:</strong> boxes are placeholders for layout/hierarchy, not final styling — colors, spacing and type will be defined in the actual build. Screens 05–06 belong to Phase 1's "main screens" set but are built in Weeks 2–5 per the roadmap; included here so the navigation structure is agreed on early.
+</div>
+
+</body>
+</html>
