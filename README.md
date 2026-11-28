@@ -31,9 +31,18 @@ npm run dev
 
 ## Project structure
 
-- `src/` — React application source
+- `src/main.jsx`, `src/App.jsx`, `src/index.css` — app entry, routing, theme
+- `src/lib/firebase.js` — Firebase init (Auth, Firestore, Storage) from `.env`
+- `src/context/` — `AuthContext` (sign-in state) and `NotificationContext`
+- `src/components/` — `ProtectedRoute` (role guard) and `AppHeader`
+- `src/pages/` — `SignIn`, `SignUp`
+- `src/pages/patient/` — PatientHome, HealthProfile, Medications, Vitals, BookAppointment, Insurance, HealthChat, RecordsVault, Prescriptions
+- `src/pages/doctor/` — DoctorDashboard, CompleteDoctorProfile, ManageSlots, PatientRecords
 - `firestore.rules` — Firestore security rules
 - `CareBuddy-wireframes.html` — UI wireframes
+- `docs/` — capstone poster, presentation, and technical write-up
+- `seed-data/` — demo Firestore seed data and sample report images
+- `.env.example` — blank template for the Firebase/Gemini config (never commit a filled `.env`)
 
 ## Author
 
